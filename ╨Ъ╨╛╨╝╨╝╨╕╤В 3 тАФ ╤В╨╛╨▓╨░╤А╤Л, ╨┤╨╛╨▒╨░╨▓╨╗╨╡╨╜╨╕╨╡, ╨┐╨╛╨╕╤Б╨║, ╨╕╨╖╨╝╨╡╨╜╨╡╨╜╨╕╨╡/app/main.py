@@ -1,0 +1,27 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.database import init_db
+from app.routers import products
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(
+    title="Stock API",
+    description="REST API для учёта товаров на складе малого бизнеса",
+    version="0.3.0",
+    lifespan=lifespan,
+)
+
+app.include_router(products.router)
+
+
+@app.get("/health", tags=["system"])
+def health() -> dict:
+    return {"status": "ok"}
